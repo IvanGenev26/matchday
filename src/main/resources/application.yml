@@ -1,0 +1,11 @@
+spring:
+  application:
+    name: matchday
+
+server:
+  port: 8081
+
+football:
+  api:
+    base-url: https://api.football-data.org/v4
+    token: ${FOOTBALL_API_TOKEN}
