@@ -21,5 +21,6 @@ public class StartupRunner implements CommandLineRunner {
     public void run(String... args) {
         log.info("Result: {}", service.describe("Arsenal", "Chelsea", 2, 1));
         log.info("Football API base URL: {}", properties.baseUrl());
+        log.debug("Debugging");
     }
 }
