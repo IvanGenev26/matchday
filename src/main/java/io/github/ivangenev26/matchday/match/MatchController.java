@@ -6,8 +6,14 @@ import org.springframework.web.bind.annotation.RestController;
 
 @RestController
 public class MatchController {
+    private final MatchService service;
+
+    public MatchController(MatchService service) {
+        this.service = service;
+    }
+
     @GetMapping("/api/matches/{id}")
     public MatchResponse response(@PathVariable Long id) {
-        return new MatchResponse(id, "Arsenal", "Chelsea", 3, 2);
+        return service.findById(id);
     }
 }
