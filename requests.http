@@ -36,3 +36,14 @@ Content-Type: application/json
   "homeGoals": 1,
   "awayGoals": -3
 }
+
+###Broken JSON
+POST http://localhost:8081/api/matches
+Content-Type: application/json
+
+}
+  "home": "Brentford",
+  "away": "Tottenham",
+  "homeGoals": 1,
+  "awayGoals": -3
+}
