@@ -1,15 +1,18 @@
 package io.github.ivangenev26.matchday.match;
 
+import io.github.ivangenev26.matchday.common.NotFoundException;
 import org.springframework.beans.factory.annotation.Qualifier;
 import org.springframework.stereotype.Service;
 
-import java.util.HashMap;
 import java.util.Map;
+import java.util.concurrent.ConcurrentHashMap;
+import java.util.concurrent.atomic.AtomicLong;
 
 @Service
 public class MatchService {
     private final ScoreFormatter formatter;
-    private final Map<Long, MatchResponse> matches = new HashMap<>();
+    private final Map<Long, MatchResponse> matches = new ConcurrentHashMap<>();
+    private final AtomicLong nextId = new AtomicLong(3);
 
     public MatchService (@Qualifier("simpleScoreFormatter") ScoreFormatter formatter) {
         this.formatter = formatter;
@@ -19,10 +22,21 @@ public class MatchService {
     }
 
     public MatchResponse findById(Long id) {
-        return matches.get(id);
+        MatchResponse match = matches.get(id);
+        if(match == null) {
+            throw new NotFoundException("Match id " + id + " not found" );
+        }
+        return match;
     }
 
     public String describe(String homeName, String awayName, int homeGoals, int awayGoals) {
         return homeName + " " + formatter.format(homeGoals, awayGoals) +  " " + awayName;
+    }
+
+    public MatchResponse create (CreateMatchRequest request) {
+        long id = nextId.incrementAndGet();
+        MatchResponse response = new MatchResponse(id, request.home(), request.away(), request.homeGoals(), request.awayGoals());
+        matches.put(id, response);
+        return response;
     }
 }

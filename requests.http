@@ -1,0 +1,38 @@
+###Create the match
+POST http://localhost:8081/api/matches
+Content-Type: application/json
+
+{
+  "home": "Barcelona",
+  "away": "Real Madrid",
+  "homeGoals": 3,
+  "awayGoals": 2
+}
+
+###Get the new match
+GET http://localhost:8081/api/matches/4
+
+###Get a missing match
+GET http://localhost:8081/api/matches/999
+
+###Create a match with missing name
+POST http://localhost:8081/api/matches
+Content-Type: application/json
+
+{
+  "home": "",
+  "away": "Brighton",
+  "homeGoals": 1,
+  "awayGoals": 0
+}
+
+###Create a match with negative score
+POST http://localhost:8081/api/matches
+Content-Type: application/json
+
+{
+  "home": "Brentford",
+  "away": "Tottenham",
+  "homeGoals": 1,
+  "awayGoals": -3
+}
