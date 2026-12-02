@@ -10,9 +10,11 @@ import java.util.List;
 @RestController
 public class LeagueController {
     private final LeagueService service;
+    private final LeagueDeletionService deletionService;
 
-    public LeagueController(LeagueService service) {
+    public LeagueController(LeagueService service, LeagueDeletionService deletionService) {
         this.service = service;
+        this.deletionService = deletionService;
     }
 
     @GetMapping("/api/leagues/{id}")
@@ -41,7 +43,7 @@ public class LeagueController {
 
     @DeleteMapping("/api/leagues/{id}")
     public ResponseEntity<Void> delete(@PathVariable Long id) {
-        service.delete(id);
+        deletionService.delete(id);
         return ResponseEntity.noContent().build();
     }
 }

@@ -48,6 +48,15 @@ public class TeamService {
         return found;
     }
 
+    public boolean hasTeamsInLeague(Long leagueId) {
+        for(TeamResponse t : teams.values()) {
+            if (t.leagueId().equals(leagueId)) {
+                return true;
+            }
+        }
+        return false;
+    }
+
     public TeamResponse update(Long id, CreateTeamRequest request) {
         findById(id);
         leagueService.findById(request.leagueId());
