@@ -70,3 +70,31 @@ Content-Type: application/json
   "homeGoals": 1,
   "awayGoals": 0
 }
+
+###404 error
+PUT http://localhost:8081/api/matches/999
+Content-Type: application/json
+
+{
+  "home": "Hull City",
+  "away": "Nottingham Forest",
+  "homeGoals": 1,
+  "awayGoals": 3
+}
+
+###Putting negative goals
+PUT http://localhost:8081/api/matches/1
+Content-Type: application/json
+
+{
+  "home": "Arsenal",
+  "away": "Chelsea",
+  "homeGoals": 1,
+  "awayGoals": -3
+}
+
+###Deleting a match
+DELETE http://localhost:8081/api/matches/2
+
+###Getting the deleted match
+GET http://localhost:8081/api/matches/2

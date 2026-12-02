@@ -38,4 +38,10 @@ public class MatchController {
     public MatchResponse updated(@PathVariable Long id, @Valid @RequestBody CreateMatchRequest request) {
         return service.update(id, request);
     }
+
+    @DeleteMapping("/api/matches/{id}")
+    public ResponseEntity<Void> deleted(@PathVariable Long id){
+        service.delete(id);
+        return ResponseEntity.noContent().build();
+    }
 }

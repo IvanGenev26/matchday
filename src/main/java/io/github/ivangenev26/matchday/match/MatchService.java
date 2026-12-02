@@ -53,6 +53,11 @@ public class MatchService {
         return updated;
     }
 
+    public void delete(Long id) {
+        findById(id);
+        matches.remove(id);
+    }
+
     public String describe(String homeName, String awayName, int homeGoals, int awayGoals) {
         return homeName + " " + formatter.format(homeGoals, awayGoals) +  " " + awayName;
     }
