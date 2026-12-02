@@ -98,3 +98,31 @@ DELETE http://localhost:8081/api/matches/2
 
 ###Getting the deleted match
 GET http://localhost:8081/api/matches/2
+
+###Create a match
+POST http://localhost:8081/api/teams
+Content-Type: application/json
+
+{
+  "name": "Chelsea FC",
+  "shortName": "Chelsea",
+  "code": "CFC",
+  "city": "London"
+}
+
+###Get the new team
+GET http://localhost:8081/api/teams/4
+
+###Get a missing team
+GET http://localhost:8081/api/teams/999
+
+###Create a team with the same name
+POST http://localhost:8081/api/teams
+Content-Type: application/json
+
+{
+  "name": "Arsenal FC",
+  "shortName": "Arsenal",
+  "code": "ARS",
+  "city": "London"
+}

@@ -27,8 +27,8 @@ public class MatchController {
     }
 
     @GetMapping("/api/matches")
-    public List<MatchResponse> findAll(@RequestParam (required = false) String team) {
-        if(team == null) {
+    public List<MatchResponse> findAll(@RequestParam(required = false) String team) {
+        if (team == null) {
             return service.findAll();
         }
         return service.findByTeam(team);
@@ -40,7 +40,7 @@ public class MatchController {
     }
 
     @DeleteMapping("/api/matches/{id}")
-    public ResponseEntity<Void> deleted(@PathVariable Long id){
+    public ResponseEntity<Void> deleted(@PathVariable Long id) {
         service.delete(id);
         return ResponseEntity.noContent().build();
     }
