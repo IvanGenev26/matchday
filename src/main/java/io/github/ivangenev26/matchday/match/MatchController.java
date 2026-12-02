@@ -5,6 +5,7 @@ import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
 
 import java.net.URI;
+import java.util.List;
 
 @RestController
 public class MatchController {
@@ -23,5 +24,13 @@ public class MatchController {
     public ResponseEntity<MatchResponse> create(@Valid @RequestBody CreateMatchRequest request) {
         MatchResponse created = service.create(request);
         return ResponseEntity.created(URI.create("/api/matches/" + created.id())).body(created);
+    }
+
+    @GetMapping("/api/matches")
+    public List<MatchResponse> findAll(@RequestParam (required = false) String team) {
+        if(team == null) {
+            return service.findAll();
+        }
+        return service.findByTeam(team);
     }
 }

@@ -4,6 +4,8 @@ import io.github.ivangenev26.matchday.common.NotFoundException;
 import org.springframework.beans.factory.annotation.Qualifier;
 import org.springframework.stereotype.Service;
 
+import java.util.ArrayList;
+import java.util.List;
 import java.util.Map;
 import java.util.concurrent.ConcurrentHashMap;
 import java.util.concurrent.atomic.AtomicLong;
@@ -27,6 +29,21 @@ public class MatchService {
             throw new NotFoundException("Match id " + id + " not found" );
         }
         return match;
+    }
+
+    public List<MatchResponse> findAll () {
+        return new ArrayList<>(matches.values());
+    }
+
+    public List<MatchResponse> findByTeam(String team) {
+        List<MatchResponse> matchesForTeam = new ArrayList<>();
+
+        for (MatchResponse m : matches.values()) {
+            if(m.home().equalsIgnoreCase(team) || m.away().equalsIgnoreCase(team)){
+                matchesForTeam.add(m);
+            }
+        }
+        return matchesForTeam;
     }
 
     public String describe(String homeName, String awayName, int homeGoals, int awayGoals) {

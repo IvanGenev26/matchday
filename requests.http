@@ -47,3 +47,15 @@ Content-Type: application/json
   "homeGoals": 1,
   "awayGoals": -3
 }
+
+###Find all matches
+GET http://localhost:8081/api/matches
+
+###Find Arsenal matches
+GET http://localhost:8081/api/matches?team=Arsenal
+
+###Find team ignoring case
+GET http://localhost:8081/api/matches?team=tottenham
+
+###Testing a team that do not exist
+GET http://localhost:8081/api/matches?team=Dortmund
