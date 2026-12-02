@@ -330,7 +330,7 @@ GET http://localhost:8081/api/teams/2
 
 
 ############################
-# TEAMS IN A LEAGUE (step 3)
+# TEAMS IN A LEAGUE
 ############################
 
 ### Teams in league 1 → 200 (Arsenal, Man United, Chelsea; Liverpool was deleted above)

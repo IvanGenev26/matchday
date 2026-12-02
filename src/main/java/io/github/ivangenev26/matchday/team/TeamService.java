@@ -36,6 +36,18 @@ public class TeamService {
         return new ArrayList<>(teams.values());
     }
 
+    public List<TeamResponse> findByLeague(Long leagueId) {
+        leagueService.findById(leagueId);
+        List<TeamResponse> found = new ArrayList<>();
+
+        for(TeamResponse t : teams.values()) {
+            if(t.leagueId().equals(leagueId)) {
+                found.add(t);
+            }
+        }
+        return found;
+    }
+
     public TeamResponse update(Long id, CreateTeamRequest request) {
         findById(id);
         leagueService.findById(request.leagueId());

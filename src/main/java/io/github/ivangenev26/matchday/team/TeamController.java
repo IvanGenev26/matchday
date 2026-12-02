@@ -25,6 +25,11 @@ public class TeamController {
         return service.findAll();
     }
 
+    @GetMapping("/api/leagues/{leagueId}/teams")
+    public List<TeamResponse> findByLeagueId(@PathVariable Long leagueId) {
+        return service.findByLeague(leagueId);
+    }
+
     @PostMapping("/api/teams")
     public ResponseEntity<TeamResponse> create(@Valid @RequestBody CreateTeamRequest request) {
         TeamResponse created = service.create(request);
