@@ -59,3 +59,14 @@ GET http://localhost:8081/api/matches?team=tottenham
 
 ###Testing a team that do not exist
 GET http://localhost:8081/api/matches?team=Dortmund
+
+###Updating score
+PUT http://localhost:8081/api/matches/1
+Content-Type: application/json
+
+{
+  "home": "Arsenal",
+  "away": "Chelsea",
+  "homeGoals": 1,
+  "awayGoals": 0
+}

@@ -46,6 +46,13 @@ public class MatchService {
         return matchesForTeam;
     }
 
+    public MatchResponse update (Long id, CreateMatchRequest request) {
+        findById(id);
+        MatchResponse updated = new MatchResponse(id, request.home(), request.away(), request.homeGoals(), request.awayGoals());
+        matches.put(id, updated);
+        return updated;
+    }
+
     public String describe(String homeName, String awayName, int homeGoals, int awayGoals) {
         return homeName + " " + formatter.format(homeGoals, awayGoals) +  " " + awayName;
     }

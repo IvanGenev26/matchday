@@ -33,4 +33,9 @@ public class MatchController {
         }
         return service.findByTeam(team);
     }
+
+    @PutMapping("/api/matches/{id}")
+    public MatchResponse updated(@PathVariable Long id, @Valid @RequestBody CreateMatchRequest request) {
+        return service.update(id, request);
+    }
 }
