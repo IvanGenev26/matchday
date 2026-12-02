@@ -182,3 +182,90 @@ DELETE http://localhost:8081/api/teams/2
 
 ### Get deleted match
 GET http://localhost:8081/api/teams/2
+
+### List leagues
+GET http://localhost:8081/api/leagues
+
+### Filter by country
+GET http://localhost:8081/api/leagues?country=England
+
+### Filter by country, no matches
+GET http://localhost:8081/api/leagues?country=Bulgaria
+
+### Get one league
+GET http://localhost:8081/api/leagues/1
+
+### Get missing league
+GET http://localhost:8081/api/leagues/999
+
+### Create league (valid)
+POST http://localhost:8081/api/leagues
+Content-Type: application/json
+
+{
+  "name": "Serie A",
+  "country": "Italy",
+  "code": "SA"
+}
+
+### Create league (duplicate name, different case)
+POST http://localhost:8081/api/leagues
+Content-Type: application/json
+
+{
+  "name": "premier league",
+  "country": "England",
+  "code": "PL"
+}
+
+### Create league (blank name)
+POST http://localhost:8081/api/leagues
+Content-Type: application/json
+
+{
+  "name": "",
+  "country": "Nowhere",
+  "code": "XX"
+}
+
+### Update league 1, same name, new code
+PUT http://localhost:8081/api/leagues/1
+Content-Type: application/json
+
+{
+  "name": "Premier League",
+  "country": "England",
+  "code": "EPL"
+}
+
+### Check the update was stored
+GET http://localhost:8081/api/leagues/1
+
+### Update league 1 to another league's name
+PUT http://localhost:8081/api/leagues/1
+Content-Type: application/json
+
+{
+  "name": "La Liga",
+  "country": "Spain",
+  "code": "PD"
+}
+
+### Update missing league
+PUT http://localhost:8081/api/leagues/999
+Content-Type: application/json
+
+{
+  "name": "Ghost League",
+  "country": "Nowhere",
+  "code": "GL"
+}
+
+### Delete league 4
+DELETE http://localhost:8081/api/leagues/4
+
+### Get deleted league
+GET http://localhost:8081/api/leagues/4
+
+### Delete it again
+DELETE http://localhost:8081/api/leagues/4
