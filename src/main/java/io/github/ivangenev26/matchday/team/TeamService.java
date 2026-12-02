@@ -4,6 +4,8 @@ import io.github.ivangenev26.matchday.common.ConflictException;
 import io.github.ivangenev26.matchday.common.NotFoundException;
 import org.springframework.stereotype.Service;
 
+import java.util.ArrayList;
+import java.util.List;
 import java.util.Map;
 import java.util.concurrent.ConcurrentHashMap;
 import java.util.concurrent.atomic.AtomicLong;
@@ -27,6 +29,22 @@ public class TeamService {
         return team;
     }
 
+    public List<TeamResponse> findAll() {
+        return new ArrayList<>(teams.values());
+    }
+
+    public TeamResponse update(Long id, CreateTeamRequest request) {
+        findById(id);
+        for(TeamResponse existing : teams.values()) {
+            if(existing.name().equalsIgnoreCase(request.name()) && !existing.id().equals(id)) {
+                throw new ConflictException("Team name " + request.name() + " already exists");
+            }
+        }
+        TeamResponse updated = new TeamResponse(id, request.name(), request.shortName(), request.code(), request.city());
+        teams.put(id, updated);
+        return updated;
+    }
+
     public TeamResponse create(CreateTeamRequest request) {
         for (TeamResponse existing: teams.values()) {
             if (existing.name().equalsIgnoreCase(request.name())) {
@@ -37,5 +55,10 @@ public class TeamService {
         TeamResponse team = new TeamResponse(id, request.name(), request.shortName(), request.code(), request.city());
         teams.put(id, team);
         return team;
+    }
+
+    public void delete(Long id) {
+        findById(id);
+        teams.remove(id);
     }
 }

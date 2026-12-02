@@ -99,30 +99,86 @@ DELETE http://localhost:8081/api/matches/2
 ###Getting the deleted match
 GET http://localhost:8081/api/matches/2
 
-###Create a match
+### List teams
+GET http://localhost:8081/api/teams
+
+### Get one team
+GET http://localhost:8081/api/teams/1
+
+### Get missing team
+GET http://localhost:8081/api/teams/999
+
+### Create team (valid)
 POST http://localhost:8081/api/teams
 Content-Type: application/json
 
 {
   "name": "Chelsea FC",
   "shortName": "Chelsea",
-  "code": "CFC",
+  "code": "CHE",
   "city": "London"
 }
 
-###Get the new team
-GET http://localhost:8081/api/teams/4
-
-###Get a missing team
-GET http://localhost:8081/api/teams/999
-
-###Create a team with the same name
+### Create team (duplicate name, different case)
 POST http://localhost:8081/api/teams
+Content-Type: application/json
+
+{
+  "name": "arsenal fc",
+  "shortName": "Arsenal",
+  "code": "ARS",
+  "city": "London"
+}
+
+### Create team (blank name)
+POST http://localhost:8081/api/teams
+Content-Type: application/json
+
+{
+  "name": "",
+  "shortName": "X",
+  "code": "XXX",
+  "city": "Nowhere"
+}
+
+### Update team 1, same name, new city → 200
+PUT http://localhost:8081/api/teams/1
 Content-Type: application/json
 
 {
   "name": "Arsenal FC",
   "shortName": "Arsenal",
   "code": "ARS",
-  "city": "London"
+  "city": "Islington"
 }
+
+### Check the update was stored
+GET http://localhost:8081/api/teams/1
+
+### Update team 1 to another team's name
+PUT http://localhost:8081/api/teams/1
+Content-Type: application/json
+
+{
+  "name": "Liverpool FC",
+  "shortName": "Liverpool",
+  "code": "LIV",
+  "city": "Liverpool"
+}
+
+### Update missing team
+PUT http://localhost:8081/api/teams/999
+Content-Type: application/json
+
+{
+  "name": "Ghost FC",
+  "shortName": "Ghost",
+  "code": "GHO",
+  "city": "Nowhere"
+}
+
+### Delete a team
+DELETE http://localhost:8081/api/teams/2
+
+### Get deleted match
+GET http://localhost:8081/api/teams/2
