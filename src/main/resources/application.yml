@@ -1,6 +1,10 @@
 spring:
   application:
     name: matchday
+  datasource:
+    url: jdbc:postgresql://localhost:5432/matchday
+    username: matchday
+    password: ${POSTGRES_PASSWORD}
 
 server:
   port: 8081
