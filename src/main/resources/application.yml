@@ -5,6 +5,10 @@ spring:
     url: jdbc:postgresql://localhost:5432/matchday
     username: matchday
     password: ${POSTGRES_PASSWORD}
+  jpa:
+    open-in-view: false
+    hibernate:
+      ddl-auto: validate
 
 server:
   port: 8081
