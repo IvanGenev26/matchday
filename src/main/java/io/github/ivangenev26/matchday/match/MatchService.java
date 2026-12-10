@@ -1,64 +1,109 @@
 package io.github.ivangenev26.matchday.match;
 
+import io.github.ivangenev26.matchday.common.ConflictException;
 import io.github.ivangenev26.matchday.common.NotFoundException;
+import io.github.ivangenev26.matchday.league.League;
+import io.github.ivangenev26.matchday.league.LeagueService;
+import io.github.ivangenev26.matchday.team.Team;
+import io.github.ivangenev26.matchday.team.TeamService;
+import org.springframework.transaction.annotation.Transactional;
 import org.springframework.stereotype.Service;
 
 import java.util.ArrayList;
 import java.util.List;
-import java.util.Map;
-import java.util.concurrent.ConcurrentHashMap;
-import java.util.concurrent.atomic.AtomicLong;
 
 @Service
+@Transactional(readOnly = true)
 public class MatchService {
-    private final Map<Long, MatchResponse> matches = new ConcurrentHashMap<>();
-    private final AtomicLong nextId = new AtomicLong(3);
+    private final MatchRepository repository;
+    private final TeamService teamService;
+    private final LeagueService leagueService;
 
-    public MatchService() {
-        matches.put(1L, new MatchResponse(1L, "Arsenal", "Chelsea", 3, 2));
-        matches.put(2L, new MatchResponse(2L, "Liverpool", "Manchester United", 4, 0));
-        matches.put(3L, new MatchResponse(3L, "Tottenham", "Manchester City", 2, 1));
+    public MatchService(MatchRepository repository, TeamService teamService, LeagueService leagueService) {
+        this.repository = repository;
+        this.teamService = teamService;
+        this.leagueService = leagueService;
     }
 
-    public MatchResponse findById(Long id) {
-        MatchResponse match = matches.get(id);
-        if (match == null) {
-            throw new NotFoundException("Match id " + id + " not found");
-        }
+    private Match findEntity(Long id) {
+        Match match = repository.findById(id)
+                .orElseThrow(() -> new NotFoundException("Match id " + id + " not found"));
         return match;
     }
 
+    private MatchResponse toResponse(Match match) {
+        return new MatchResponse(match.getId(), match.getHomeTeam().getId(), match.getHomeTeam().getName(), match.getAwayTeam().getId(),
+                                match.getAwayTeam().getName(), match.getHomeGoals(), match.getAwayGoals(), match.getKickoff(), match.getStatus(), match.getLeague().getId());
+    }
+
+    public MatchResponse findById(Long id) {
+        return toResponse(findEntity(id));
+    }
+
     public List<MatchResponse> findAll() {
-        return new ArrayList<>(matches.values());
+        List<MatchResponse> matches = new ArrayList<>();
+
+        for (Match m : repository.findAll()) {
+            matches.add(toResponse(m));
+        }
+
+        return matches;
     }
 
     public List<MatchResponse> findByTeam(String team) {
         List<MatchResponse> matchesForTeam = new ArrayList<>();
 
-        for (MatchResponse m : matches.values()) {
-            if (m.home().equalsIgnoreCase(team) || m.away().equalsIgnoreCase(team)) {
-                matchesForTeam.add(m);
-            }
+        for (Match m : repository.findByHomeTeamShortNameIgnoreCaseOrAwayTeamShortNameIgnoreCase(team, team)) {
+            matchesForTeam.add(toResponse(m));
         }
         return matchesForTeam;
     }
 
-    public MatchResponse update(Long id, CreateMatchRequest request) {
-        findById(id);
-        MatchResponse updated = new MatchResponse(id, request.home(), request.away(), request.homeGoals(), request.awayGoals());
-        matches.put(id, updated);
-        return updated;
-    }
-
-    public void delete(Long id) {
-        findById(id);
-        matches.remove(id);
-    }
-
+    @Transactional
     public MatchResponse create(CreateMatchRequest request) {
-        long id = nextId.incrementAndGet();
-        MatchResponse response = new MatchResponse(id, request.home(), request.away(), request.homeGoals(), request.awayGoals());
-        matches.put(id, response);
-        return response;
+        if (request.homeId().equals(request.awayId())) {
+            throw new ConflictException("Teams cannot be the same");
+        }
+
+        Team home = teamService.findEntity(request.homeId());
+        Team away = teamService.findEntity(request.awayId());
+
+        League league = leagueService.findEntity(request.leagueId());
+
+        Match match = new Match(home, away, request.homeGoals(), request.awayGoals(), request.kickoff(), request.status(), league);
+        Match saved = repository.save(match);
+        return toResponse(saved);
+
+    }
+
+    @Transactional
+    public MatchResponse update(Long id, CreateMatchRequest request) {
+        Match match = findEntity(id);
+
+        if (request.homeId().equals(request.awayId())) {
+            throw new ConflictException("Teams cannot be the same");
+        }
+
+        Team home = teamService.findEntity(request.homeId());
+        Team away = teamService.findEntity(request.awayId());
+
+        League league = leagueService.findEntity(request.leagueId());
+
+        match.setHomeTeam(home);
+        match.setAwayTeam(away);
+        match.setHomeGoals(request.homeGoals());
+        match.setAwayGoals(request.awayGoals());
+        match.setKickoff(request.kickoff());
+        match.setStatus(request.status());
+        match.setLeague(league);
+
+        Match saved = repository.save(match);
+        return toResponse(saved);
+    }
+
+    @Transactional
+    public void delete(Long id) {
+        findEntity(id);
+        repository.deleteById(id);
     }
 }

@@ -22,7 +22,7 @@ public class TeamService {
         this.leagueService = leagueService;
     }
 
-    private Team findEntity(Long id) {
+    public Team findEntity(Long id) {
         Team team = repository.findById(id)
                 .orElseThrow(() -> new NotFoundException("Team id " + id + " not found"));
         return team;

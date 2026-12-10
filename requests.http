@@ -2,110 +2,170 @@
 # MATCHES
 ############################
 
-### Create a match → 201, id 4
-POST http://localhost:8081/api/matches
-Content-Type: application/json
+### List all matches → 200 (4 seeded matches, with team names)
+GET http://localhost:8081/api/matches
 
-{
-  "home": "Barcelona",
-  "away": "Real Madrid",
-  "homeGoals": 3,
-  "awayGoals": 2
-}
-
-### Get the new match → 200
-GET http://localhost:8081/api/matches/4
+### Get one match → 200
+GET http://localhost:8081/api/matches/1
 
 ### Get a missing match → 404
 GET http://localhost:8081/api/matches/999
 
-### Create a match with a blank home team → 400 with field errors
-POST http://localhost:8081/api/matches
-Content-Type: application/json
-
-{
-  "home": "",
-  "away": "Brighton",
-  "homeGoals": 1,
-  "awayGoals": 0
-}
-
-### Create a match with a negative score → 400 with field errors
-POST http://localhost:8081/api/matches
-Content-Type: application/json
-
-{
-  "home": "Brentford",
-  "away": "Tottenham",
-  "homeGoals": 1,
-  "awayGoals": -3
-}
-
-### Broken JSON → 400 "Malformed JSON request"
-POST http://localhost:8081/api/matches
-Content-Type: application/json
-
-}
-"home": "Brentford",
-"away": "Tottenham",
-"homeGoals": 1,
-"awayGoals": -3
-}
-
-### List all matches → 200
-GET http://localhost:8081/api/matches
-
-### Arsenal matches → 200, only Arsenal's
+### Filter by short name → 200, only Arsenal's matches
 GET http://localhost:8081/api/matches?team=Arsenal
 
-### Team filter ignores case → 200, Tottenham's
+### Filter ignores case → 200, Tottenham's matches
 GET http://localhost:8081/api/matches?team=tottenham
 
-### Team with no matches → 200, []
-GET http://localhost:8081/api/matches?team=Dortmund
+### Filter, team with no matches → 200, []
+GET http://localhost:8081/api/matches?team=Man City
 
-### Update a score → 200
-PUT http://localhost:8081/api/matches/1
+### Create a finished match → 201, id 5
+POST http://localhost:8081/api/matches
 Content-Type: application/json
 
 {
-  "home": "Arsenal",
-  "away": "Chelsea",
+  "homeId": 6,
+  "awayId": 2,
+  "leagueId": 1,
+  "homeGoals": 2,
+  "awayGoals": 0,
+  "kickoff": "2026-11-29T16:30:00Z",
+  "status": "FINISHED"
+}
+
+### Create a scheduled match, no goals → 201
+POST http://localhost:8081/api/matches
+Content-Type: application/json
+
+{
+  "homeId": 3,
+  "awayId": 4,
+  "leagueId": 1,
+  "homeGoals": null,
+  "awayGoals": null,
+  "kickoff": "2027-01-03T15:00:00Z",
+  "status": "SCHEDULED"
+}
+
+### Create, team plays itself → 409
+POST http://localhost:8081/api/matches
+Content-Type: application/json
+
+{
+  "homeId": 1,
+  "awayId": 1,
+  "leagueId": 1,
+  "homeGoals": 1,
+  "awayGoals": 0,
+  "kickoff": "2026-11-29T16:30:00Z",
+  "status": "FINISHED"
+}
+
+### Create, missing team → 404
+POST http://localhost:8081/api/matches
+Content-Type: application/json
+
+{
+  "homeId": 999,
+  "awayId": 2,
+  "leagueId": 1,
+  "homeGoals": 1,
+  "awayGoals": 0,
+  "kickoff": "2026-11-29T16:30:00Z",
+  "status": "FINISHED"
+}
+
+### Create, missing league → 404
+POST http://localhost:8081/api/matches
+Content-Type: application/json
+
+{
+  "homeId": 1,
+  "awayId": 2,
+  "leagueId": 999,
+  "homeGoals": 1,
+  "awayGoals": 0,
+  "kickoff": "2026-11-29T16:30:00Z",
+  "status": "FINISHED"
+}
+
+### Create, negative goals → 400 with field errors
+POST http://localhost:8081/api/matches
+Content-Type: application/json
+
+{
+  "homeId": 1,
+  "awayId": 2,
+  "leagueId": 1,
+  "homeGoals": -1,
+  "awayGoals": 0,
+  "kickoff": "2026-11-29T16:30:00Z",
+  "status": "FINISHED"
+}
+
+### Create, missing kickoff and status → 400 with field errors
+POST http://localhost:8081/api/matches
+Content-Type: application/json
+
+{
+  "homeId": 1,
+  "awayId": 2,
+  "leagueId": 1,
   "homeGoals": 1,
   "awayGoals": 0
 }
 
-### Check the update was stored → 200, 1-0
-GET http://localhost:8081/api/matches/1
+### Create, invalid status → 400 "Malformed JSON request"
+POST http://localhost:8081/api/matches
+Content-Type: application/json
+
+{
+  "homeId": 1,
+  "awayId": 2,
+  "leagueId": 1,
+  "homeGoals": 1,
+  "awayGoals": 0,
+  "kickoff": "2026-11-29T16:30:00Z",
+  "status": "DONE"
+}
+
+### Finish the scheduled match 4 (Tottenham vs Arsenal) → 200
+PUT http://localhost:8081/api/matches/4
+Content-Type: application/json
+
+{
+  "homeId": 5,
+  "awayId": 1,
+  "leagueId": 1,
+  "homeGoals": 1,
+  "awayGoals": 1,
+  "kickoff": "2026-12-06T16:30:00Z",
+  "status": "FINISHED"
+}
+
+### Check the update was stored → 200, 1-1 and FINISHED
+GET http://localhost:8081/api/matches/4
 
 ### Update a missing match → 404
 PUT http://localhost:8081/api/matches/999
 Content-Type: application/json
 
 {
-  "home": "Hull City",
-  "away": "Nottingham Forest",
+  "homeId": 1,
+  "awayId": 2,
+  "leagueId": 1,
   "homeGoals": 1,
-  "awayGoals": 3
+  "awayGoals": 0,
+  "kickoff": "2026-11-29T16:30:00Z",
+  "status": "FINISHED"
 }
 
-### Update with negative goals → 400 with field errors
-PUT http://localhost:8081/api/matches/1
-Content-Type: application/json
-
-{
-  "home": "Arsenal",
-  "away": "Chelsea",
-  "homeGoals": 1,
-  "awayGoals": -3
-}
-
-### Delete a match → 204
-DELETE http://localhost:8081/api/matches/2
+### Delete the match created above (id 5) → 204
+DELETE http://localhost:8081/api/matches/5
 
 ### Get the deleted match → 404
-GET http://localhost:8081/api/matches/2
-
+GET http://localhost:8081/api/matches/5
 
 ############################
 # LEAGUES
