@@ -167,6 +167,12 @@ DELETE http://localhost:8081/api/matches/5
 ### Get the deleted match → 404
 GET http://localhost:8081/api/matches/5
 
+### Delete a team that has matches → 409 (was 500)
+DELETE http://localhost:8081/api/teams/1
+
+### Delete a league that has teams → 409 (your own LeagueDeletionService message)
+DELETE http://localhost:8081/api/leagues/1
+
 ############################
 # LEAGUES
 ############################
@@ -410,3 +416,5 @@ DELETE http://localhost:8081/api/leagues/2
 
 ### Delete a missing league → 404
 DELETE http://localhost:8081/api/leagues/999
+
+
