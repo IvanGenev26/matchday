@@ -2,6 +2,7 @@ package io.github.ivangenev26.matchday.team;
 
 import io.github.ivangenev26.matchday.common.ConflictException;
 import io.github.ivangenev26.matchday.common.NotFoundException;
+import io.github.ivangenev26.matchday.league.League;
 import io.github.ivangenev26.matchday.league.LeagueService;
 import org.springframework.stereotype.Service;
 
@@ -13,78 +14,79 @@ import java.util.concurrent.atomic.AtomicLong;
 
 @Service
 public class TeamService {
-    private final Map<Long, TeamResponse> teams = new ConcurrentHashMap<>();
-    private final AtomicLong nextId = new AtomicLong(3);
+    private final TeamRepository repository;
     private final LeagueService leagueService;
 
-    public TeamService(LeagueService leagueService) {
+    public TeamService(TeamRepository repository, LeagueService leagueService) {
+        this.repository = repository;
         this.leagueService = leagueService;
-        teams.put(1L, new TeamResponse(1L, "Arsenal FC", "Arsenal", "ARS", "London", 1L));
-        teams.put(2L, new TeamResponse(2L, "Liverpool FC", "Liverpool", "LIV", "Liverpool", 1L));
-        teams.put(3L, new TeamResponse(3L, "Manchester United", "Man United", "MUN", "Manchester", 1L));
     }
 
-    public TeamResponse findById(Long id) {
-        TeamResponse team = teams.get(id);
-        if (team == null) {
-            throw new NotFoundException("Team id " + id + " not found");
-        }
+    private Team findEntity(Long id) {
+        Team team = repository.findById(id)
+                .orElseThrow(() -> new NotFoundException("Team id " + id + " not found"));
         return team;
     }
 
+    private TeamResponse toResponse(Team team) {
+        return new TeamResponse(team.getId(), team.getName(), team.getShortName(), team.getCode(), team.getCity(), team.getLeague().getId());
+    }
+
+    public TeamResponse findById(Long id) {
+        return toResponse(findEntity(id));
+    }
+
     public List<TeamResponse> findAll() {
-        return new ArrayList<>(teams.values());
+        List<TeamResponse> teams = new ArrayList<>();
+
+        for (Team t : repository.findAll()) {
+            teams.add(toResponse(t));
+        }
+
+        return teams;
     }
 
     public List<TeamResponse> findByLeague(Long leagueId) {
         leagueService.findById(leagueId);
         List<TeamResponse> found = new ArrayList<>();
 
-        for(TeamResponse t : teams.values()) {
-            if(t.leagueId().equals(leagueId)) {
-                found.add(t);
-            }
+        for(Team t : repository.findByLeagueId(leagueId)) {
+            found.add(toResponse(t));
         }
         return found;
     }
 
-    public boolean hasTeamsInLeague(Long leagueId) {
-        for(TeamResponse t : teams.values()) {
-            if (t.leagueId().equals(leagueId)) {
-                return true;
-            }
-        }
-        return false;
-    }
-
     public TeamResponse update(Long id, CreateTeamRequest request) {
-        findById(id);
-        leagueService.findById(request.leagueId());
-        for(TeamResponse existing : teams.values()) {
-            if(existing.name().equalsIgnoreCase(request.name()) && !existing.id().equals(id)) {
-                throw new ConflictException("Team name " + request.name() + " already exists");
-            }
+        Team team = findEntity(id);
+        League league = leagueService.findEntity(request.leagueId());
+
+        if(repository.existsByNameIgnoreCaseAndIdNot(request.name(), id)) {
+            throw new ConflictException("Team name " + request.name() + " already exists");
         }
-        TeamResponse updated = new TeamResponse(id, request.name(), request.shortName(), request.code(), request.city(), request.leagueId());
-        teams.put(id, updated);
-        return updated;
+        team.setName(request.name());
+        team.setShortName(request.shortName());
+        team.setCode(request.code());
+        team.setCity(request.city());
+        team.setLeague(league);
+
+        Team saved = repository.save(team);
+        return toResponse(saved);
     }
 
     public TeamResponse create(CreateTeamRequest request) {
-        leagueService.findById(request.leagueId());
-        for (TeamResponse existing: teams.values()) {
-            if (existing.name().equalsIgnoreCase(request.name())) {
-                throw new ConflictException("Team name " + request.name() + " already exists");
-            }
+        League league = leagueService.findEntity(request.leagueId());
+
+        if(repository.existsByNameIgnoreCase(request.name())) {
+            throw new ConflictException("Team name " + request.name() + " already exists");
         }
-        Long id = nextId.incrementAndGet();
-        TeamResponse team = new TeamResponse(id, request.name(), request.shortName(), request.code(), request.city(), request.leagueId());
-        teams.put(id, team);
-        return team;
+
+        Team team = new Team(request.name(), request.shortName(), request.code(), request.city(), league);
+        Team saved = repository.save(team);
+        return toResponse(saved);
     }
 
     public void delete(Long id) {
-        findById(id);
-        teams.remove(id);
+        findEntity(id);
+        repository.deleteById(id);
     }
 }

@@ -15,7 +15,7 @@ public class LeagueService {
         this.repository = repository;
     }
 
-    private League findEntity(Long id) {
+    public League findEntity(Long id) {
         League league = repository.findById(id)
                 .orElseThrow(() -> new NotFoundException("League id " + id + " not found"));
         return league;
