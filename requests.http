@@ -3,7 +3,7 @@
 ############################
 
 ### List all matches → 200 (4 seeded matches, with team names)
-GET http://localhost:8081/api/matches
+GET http://localhost:8082/api/matches
 
 ### Get one match → 200
 GET http://localhost:8081/api/matches/1

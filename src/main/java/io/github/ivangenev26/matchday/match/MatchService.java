@@ -43,7 +43,7 @@ public class MatchService {
     public List<MatchResponse> findAll() {
         List<MatchResponse> matches = new ArrayList<>();
 
-        for (Match m : repository.findAll()) {
+        for (Match m : repository.findAllWithTeams()) {
             matches.add(toResponse(m));
         }
 

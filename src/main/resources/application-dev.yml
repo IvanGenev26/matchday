@@ -1,7 +1,7 @@
 server:
-  port:8082
+  port: 8082
 
 logging:
   level:
-    io.github.ivangenev26.matchday:
-      DEBUG
+    io.github.ivangenev26.matchday: DEBUG
+    org.hibernate.SQL: DEBUG
