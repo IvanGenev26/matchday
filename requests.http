@@ -436,3 +436,64 @@ GET {{host}}/api/matches/{{newMatchId}}
 
 ### Clean up: delete the second test match → 204
 DELETE {{host}}/api/matches/{{scheduledMatchId}}
+
+
+
+### Goals 1: create a LIVE match to test with (Arsenal vs Chelsea)
+POST {{host}}/api/matches
+Content-Type: application/json
+
+{
+  "homeId": 1,
+  "awayId": 4,
+  "leagueId": 1,
+  "kickoff": "2026-12-11T15:00:00Z",
+  "status": "LIVE"
+}
+
+> {% client.global.set("liveMatchId", response.body.id); %}
+
+### Goals 2: home goal → 200, homeGoals = 1
+POST {{host}}/api/matches/{{liveMatchId}}/goals
+Content-Type: application/json
+
+{ "teamId": 1, "minute": 12 }
+
+### Goals 3: away goal → 200, 1–1
+POST {{host}}/api/matches/{{liveMatchId}}/goals
+Content-Type: application/json
+
+{ "teamId": 4, "minute": 40 }
+
+### Goals 4: team not in the match (Liverpool) → 409
+POST {{host}}/api/matches/{{liveMatchId}}/goals
+Content-Type: application/json
+
+{ "teamId": 2, "minute": 50 }
+
+### Goals 5: negative minute → 400
+POST {{host}}/api/matches/{{liveMatchId}}/goals
+Content-Type: application/json
+
+{ "teamId": 1, "minute": -5 }
+
+### Goals 6: missing teamId → 400
+POST {{host}}/api/matches/{{liveMatchId}}/goals
+Content-Type: application/json
+
+{ "minute": 60 }
+
+### Goals 7: match that doesn't exist → 404
+POST {{host}}/api/matches/99999/goals
+Content-Type: application/json
+
+{ "teamId": 1, "minute": 10 }
+
+### Goals 8: goal on a FINISHED match → 409 (match 1 is FINISHED in the seed)
+POST {{host}}/api/matches/1/goals
+Content-Type: application/json
+
+{ "teamId": 1, "minute": 10 }
+
+### Goals 9: clean up
+DELETE {{host}}/api/matches/{{liveMatchId}}

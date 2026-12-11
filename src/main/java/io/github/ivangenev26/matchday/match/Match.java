@@ -1,5 +1,6 @@
 package io.github.ivangenev26.matchday.match;
 
+import io.github.ivangenev26.matchday.common.ConflictException;
 import io.github.ivangenev26.matchday.league.League;
 import io.github.ivangenev26.matchday.team.Team;
 import jakarta.persistence.*;
@@ -108,5 +109,19 @@ public class Match {
 
     public void setLeague(League league) {
         this.league = league;
+    }
+
+    public void recordGoal(Long teamId, int minute) {
+        if(status != MatchStatus.LIVE) {
+            throw new ConflictException("The match is not live");
+        }
+        if(!teamId.equals(getHomeTeam().getId()) && !teamId.equals(getAwayTeam().getId())) {
+            throw new ConflictException("Team id is not valid");
+        }
+        if(teamId.equals(getHomeTeam().getId())) {
+            homeGoals = (homeGoals == null ? 0 : homeGoals) + 1;
+        }else {
+            awayGoals = (awayGoals == null ? 0 : awayGoals) + 1;
+        }
     }
 }

@@ -60,6 +60,13 @@ public class MatchService {
     }
 
     @Transactional
+    public MatchResponse recordGoal(Long matchId, RecordGoalRequest request) {
+        Match match = findEntity(matchId);
+        match.recordGoal(request.teamId(), request.minute());
+        return toResponse(match);
+    }
+
+    @Transactional
     public MatchResponse create(CreateMatchRequest request) {
         if (request.homeId().equals(request.awayId())) {
             throw new ConflictException("Teams cannot be the same");
