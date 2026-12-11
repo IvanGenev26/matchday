@@ -4,13 +4,12 @@ import io.github.ivangenev26.matchday.common.ConflictException;
 import io.github.ivangenev26.matchday.common.NotFoundException;
 import io.github.ivangenev26.matchday.league.League;
 import io.github.ivangenev26.matchday.league.LeagueService;
+import org.springframework.data.domain.Page;
+import org.springframework.data.domain.Pageable;
 import org.springframework.stereotype.Service;
 
 import java.util.ArrayList;
 import java.util.List;
-import java.util.Map;
-import java.util.concurrent.ConcurrentHashMap;
-import java.util.concurrent.atomic.AtomicLong;
 
 @Service
 public class TeamService {
@@ -36,14 +35,8 @@ public class TeamService {
         return toResponse(findEntity(id));
     }
 
-    public List<TeamResponse> findAll() {
-        List<TeamResponse> teams = new ArrayList<>();
-
-        for (Team t : repository.findAll()) {
-            teams.add(toResponse(t));
-        }
-
-        return teams;
+    public Page<TeamResponse> findAll(Pageable pageable) {
+        return repository.findAll(pageable).map(this::toResponse);
     }
 
     public List<TeamResponse> findByLeague(Long leagueId) {

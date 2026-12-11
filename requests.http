@@ -1,55 +1,322 @@
+@host = http://localhost:8082
+
+############################
+# LEAGUES
+############################
+
+### List leagues → 200 (Premier League, La Liga, Bundesliga)
+GET {{host}}/api/leagues
+
+### Filter by country → 200, only Premier League
+GET {{host}}/api/leagues?country=England
+
+### Filter by country, ignoring case → 200, only Premier League
+GET {{host}}/api/leagues?country=england
+
+### Filter by country, no matches → 200, []
+GET {{host}}/api/leagues?country=Bulgaria
+
+### Get one league → 200
+GET {{host}}/api/leagues/1
+
+### Get a missing league → 404
+GET {{host}}/api/leagues/999
+
+### Create league (valid) → 201 (its id is saved for the tests below)
+POST {{host}}/api/leagues
+Content-Type: application/json
+
+{
+  "name": "Serie A",
+  "country": "Italy",
+  "code": "SA"
+}
+
+> {% client.global.set("newLeagueId", response.body.id); %}
+
+### Create league (duplicate name, different case) → 409
+POST {{host}}/api/leagues
+Content-Type: application/json
+
+{
+  "name": "premier league",
+  "country": "England",
+  "code": "PL"
+}
+
+### Create league (blank name) → 400 with field errors
+POST {{host}}/api/leagues
+Content-Type: application/json
+
+{
+  "name": "",
+  "country": "Nowhere",
+  "code": "XX"
+}
+
+### Update the new league, same name, new country → 200
+PUT {{host}}/api/leagues/{{newLeagueId}}
+Content-Type: application/json
+
+{
+  "name": "Serie A",
+  "country": "Italia",
+  "code": "SA"
+}
+
+### Check the update was stored → 200, country "Italia"
+GET {{host}}/api/leagues/{{newLeagueId}}
+
+### Update the new league to another league's name → 409
+PUT {{host}}/api/leagues/{{newLeagueId}}
+Content-Type: application/json
+
+{
+  "name": "La Liga",
+  "country": "Spain",
+  "code": "PD"
+}
+
+### Update a missing league → 404
+PUT {{host}}/api/leagues/999
+Content-Type: application/json
+
+{
+  "name": "Ghost League",
+  "country": "Nowhere",
+  "code": "GL"
+}
+
+### Delete a league that has teams → 409 (LeagueDeletionService)
+DELETE {{host}}/api/leagues/1
+
+### Delete the new league (no teams, no matches) → 204
+DELETE {{host}}/api/leagues/{{newLeagueId}}
+
+### Get the deleted league → 404
+GET {{host}}/api/leagues/{{newLeagueId}}
+
+### Delete it again → 404
+DELETE {{host}}/api/leagues/{{newLeagueId}}
+
+### Delete a missing league → 404
+DELETE {{host}}/api/leagues/999
+
+
+############################
+# TEAMS
+############################
+
+### List teams, first page → 200 (default page: up to 20 teams, plus page info)
+GET {{host}}/api/teams
+
+### Paging: first page of 2 → 200, 2 teams, total 6
+GET {{host}}/api/teams?page=0&size=2
+
+### Paging: second page of 2 → 200, the next 2 teams
+GET {{host}}/api/teams?page=1&size=2
+
+### Sorting: by name, descending → 200, Tottenham Hotspur first
+GET {{host}}/api/teams?size=10&sort=name,desc
+
+### Get one team → 200
+GET {{host}}/api/teams/1
+
+### Get a missing team → 404
+GET {{host}}/api/teams/999
+
+### Create team (valid) → 201 (its id is saved for the tests below)
+POST {{host}}/api/teams
+Content-Type: application/json
+
+{
+  "name": "Newcastle United",
+  "shortName": "Newcastle",
+  "code": "NEW",
+  "city": "Newcastle",
+  "leagueId": 1
+}
+
+> {% client.global.set("newTeamId", response.body.id); %}
+
+### Create team in a missing league → 404
+POST {{host}}/api/teams
+Content-Type: application/json
+
+{
+  "name": "Ghost United",
+  "shortName": "Ghost",
+  "code": "GHU",
+  "city": "Nowhere",
+  "leagueId": 999
+}
+
+### Create team without leagueId → 400 with a field error on leagueId
+POST {{host}}/api/teams
+Content-Type: application/json
+
+{
+  "name": "No League FC",
+  "shortName": "NoLeague",
+  "code": "NLF",
+  "city": "Nowhere"
+}
+
+### Create team (duplicate name, different case) → 409
+POST {{host}}/api/teams
+Content-Type: application/json
+
+{
+  "name": "arsenal fc",
+  "shortName": "Arsenal",
+  "code": "ARS",
+  "city": "London",
+  "leagueId": 1
+}
+
+### Create team (blank name) → 400 with field errors
+POST {{host}}/api/teams
+Content-Type: application/json
+
+{
+  "name": "",
+  "shortName": "X",
+  "code": "XXX",
+  "city": "Nowhere",
+  "leagueId": 1
+}
+
+### Update the new team, same name, new city → 200
+PUT {{host}}/api/teams/{{newTeamId}}
+Content-Type: application/json
+
+{
+  "name": "Newcastle United",
+  "shortName": "Newcastle",
+  "code": "NEW",
+  "city": "Newcastle upon Tyne",
+  "leagueId": 1
+}
+
+### Check the update was stored → 200, city "Newcastle upon Tyne"
+GET {{host}}/api/teams/{{newTeamId}}
+
+### Update the new team to a missing league → 404
+PUT {{host}}/api/teams/{{newTeamId}}
+Content-Type: application/json
+
+{
+  "name": "Newcastle United",
+  "shortName": "Newcastle",
+  "code": "NEW",
+  "city": "Newcastle",
+  "leagueId": 999
+}
+
+### Update the new team to another team's name → 409
+PUT {{host}}/api/teams/{{newTeamId}}
+Content-Type: application/json
+
+{
+  "name": "Liverpool FC",
+  "shortName": "Liverpool",
+  "code": "LIV",
+  "city": "Liverpool",
+  "leagueId": 1
+}
+
+### Update a missing team → 404
+PUT {{host}}/api/teams/999
+Content-Type: application/json
+
+{
+  "name": "Ghost FC",
+  "shortName": "Ghost",
+  "code": "GHO",
+  "city": "Nowhere",
+  "leagueId": 1
+}
+
+### Delete a team that has matches → 409 (database foreign key)
+DELETE {{host}}/api/teams/1
+
+### Delete the new team (no matches) → 204
+DELETE {{host}}/api/teams/{{newTeamId}}
+
+### Get the deleted team → 404
+GET {{host}}/api/teams/{{newTeamId}}
+
+
+############################
+# TEAMS IN A LEAGUE
+############################
+
+### Teams in league 1 → 200 (all 6 seeded teams)
+GET {{host}}/api/leagues/1/teams
+
+### Teams in league 2 (La Liga exists, no teams) → 200, []
+GET {{host}}/api/leagues/2/teams
+
+### Teams in a missing league → 404
+GET {{host}}/api/leagues/999/teams
+
+
 ############################
 # MATCHES
 ############################
 
-### List all matches → 200 (4 seeded matches, with team names)
-GET http://localhost:8082/api/matches
+### List all matches → 200 (one SQL query in the logs: N+1 fixed)
+GET {{host}}/api/matches
 
 ### Get one match → 200
-GET http://localhost:8081/api/matches/1
+GET {{host}}/api/matches/1
 
 ### Get a missing match → 404
-GET http://localhost:8081/api/matches/999
+GET {{host}}/api/matches/999
 
 ### Filter by short name → 200, only Arsenal's matches
-GET http://localhost:8081/api/matches?team=Arsenal
+GET {{host}}/api/matches?team=Arsenal
 
 ### Filter ignores case → 200, Tottenham's matches
-GET http://localhost:8081/api/matches?team=tottenham
+GET {{host}}/api/matches?team=tottenham
 
-### Filter, team with no matches → 200, []
-GET http://localhost:8081/api/matches?team=Man City
+### Filter, unknown team → 200, []
+GET {{host}}/api/matches?team=Barcelona
 
-### Create a finished match → 201, id 5
-POST http://localhost:8081/api/matches
+### Create a finished match → 201 (its id is saved for the tests below)
+POST {{host}}/api/matches
 Content-Type: application/json
 
 {
   "homeId": 6,
-  "awayId": 2,
+  "awayId": 5,
   "leagueId": 1,
-  "homeGoals": 2,
-  "awayGoals": 0,
-  "kickoff": "2026-11-29T16:30:00Z",
+  "homeGoals": 3,
+  "awayGoals": 1,
+  "kickoff": "2026-11-15T15:00:00Z",
   "status": "FINISHED"
 }
 
+> {% client.global.set("newMatchId", response.body.id); %}
+
 ### Create a scheduled match, no goals → 201
-POST http://localhost:8081/api/matches
+POST {{host}}/api/matches
 Content-Type: application/json
 
 {
-  "homeId": 3,
-  "awayId": 4,
+  "homeId": 2,
+  "awayId": 1,
   "leagueId": 1,
   "homeGoals": null,
   "awayGoals": null,
-  "kickoff": "2027-01-03T15:00:00Z",
+  "kickoff": "2027-01-10T16:30:00Z",
   "status": "SCHEDULED"
 }
 
+> {% client.global.set("scheduledMatchId", response.body.id); %}
+
 ### Create, team plays itself → 409
-POST http://localhost:8081/api/matches
+POST {{host}}/api/matches
 Content-Type: application/json
 
 {
@@ -63,7 +330,7 @@ Content-Type: application/json
 }
 
 ### Create, missing team → 404
-POST http://localhost:8081/api/matches
+POST {{host}}/api/matches
 Content-Type: application/json
 
 {
@@ -77,7 +344,7 @@ Content-Type: application/json
 }
 
 ### Create, missing league → 404
-POST http://localhost:8081/api/matches
+POST {{host}}/api/matches
 Content-Type: application/json
 
 {
@@ -91,7 +358,7 @@ Content-Type: application/json
 }
 
 ### Create, negative goals → 400 with field errors
-POST http://localhost:8081/api/matches
+POST {{host}}/api/matches
 Content-Type: application/json
 
 {
@@ -105,7 +372,7 @@ Content-Type: application/json
 }
 
 ### Create, missing kickoff and status → 400 with field errors
-POST http://localhost:8081/api/matches
+POST {{host}}/api/matches
 Content-Type: application/json
 
 {
@@ -117,7 +384,7 @@ Content-Type: application/json
 }
 
 ### Create, invalid status → 400 "Malformed JSON request"
-POST http://localhost:8081/api/matches
+POST {{host}}/api/matches
 Content-Type: application/json
 
 {
@@ -130,25 +397,25 @@ Content-Type: application/json
   "status": "DONE"
 }
 
-### Finish the scheduled match 4 (Tottenham vs Arsenal) → 200
-PUT http://localhost:8081/api/matches/4
+### Finish the scheduled match → 200
+PUT {{host}}/api/matches/{{scheduledMatchId}}
 Content-Type: application/json
 
 {
-  "homeId": 5,
+  "homeId": 2,
   "awayId": 1,
   "leagueId": 1,
-  "homeGoals": 1,
-  "awayGoals": 1,
-  "kickoff": "2026-12-06T16:30:00Z",
+  "homeGoals": 2,
+  "awayGoals": 2,
+  "kickoff": "2027-01-10T16:30:00Z",
   "status": "FINISHED"
 }
 
-### Check the update was stored → 200, 1-1 and FINISHED
-GET http://localhost:8081/api/matches/4
+### Check the update was stored → 200, 2-2 and FINISHED
+GET {{host}}/api/matches/{{scheduledMatchId}}
 
 ### Update a missing match → 404
-PUT http://localhost:8081/api/matches/999
+PUT {{host}}/api/matches/999
 Content-Type: application/json
 
 {
@@ -161,260 +428,11 @@ Content-Type: application/json
   "status": "FINISHED"
 }
 
-### Delete the match created above (id 5) → 204
-DELETE http://localhost:8081/api/matches/5
+### Delete the finished match created above → 204
+DELETE {{host}}/api/matches/{{newMatchId}}
 
 ### Get the deleted match → 404
-GET http://localhost:8081/api/matches/5
+GET {{host}}/api/matches/{{newMatchId}}
 
-### Delete a team that has matches → 409 (was 500)
-DELETE http://localhost:8081/api/teams/1
-
-### Delete a league that has teams → 409 (your own LeagueDeletionService message)
-DELETE http://localhost:8081/api/leagues/1
-
-############################
-# LEAGUES
-############################
-
-### List leagues → 200 (3 leagues)
-GET http://localhost:8081/api/leagues
-
-### Filter by country → 200, only Premier League
-GET http://localhost:8081/api/leagues?country=England
-
-### Filter by country, no matches → 200, []
-GET http://localhost:8081/api/leagues?country=Bulgaria
-
-### Get one league → 200
-GET http://localhost:8081/api/leagues/1
-
-### Get a missing league → 404
-GET http://localhost:8081/api/leagues/999
-
-### Create league (valid) → 201, id 4
-POST http://localhost:8081/api/leagues
-Content-Type: application/json
-
-{
-  "name": "Serie A",
-  "country": "Italy",
-  "code": "SA"
-}
-
-### Create league (duplicate name, different case) → 409
-POST http://localhost:8081/api/leagues
-Content-Type: application/json
-
-{
-  "name": "premier league",
-  "country": "England",
-  "code": "PL"
-}
-
-### Create league (blank name) → 400 with field errors
-POST http://localhost:8081/api/leagues
-Content-Type: application/json
-
-{
-  "name": "",
-  "country": "Nowhere",
-  "code": "XX"
-}
-
-### Update league 1, same name, new code → 200
-PUT http://localhost:8081/api/leagues/1
-Content-Type: application/json
-
-{
-  "name": "Premier League",
-  "country": "England",
-  "code": "EPL"
-}
-
-### Check the update was stored → 200, code "EPL"
-GET http://localhost:8081/api/leagues/1
-
-### Update league 1 to another league's name → 409
-PUT http://localhost:8081/api/leagues/1
-Content-Type: application/json
-
-{
-  "name": "La Liga",
-  "country": "Spain",
-  "code": "PD"
-}
-
-### Update a missing league → 404
-PUT http://localhost:8081/api/leagues/999
-Content-Type: application/json
-
-{
-  "name": "Ghost League",
-  "country": "Nowhere",
-  "code": "GL"
-}
-
-### Delete league 4 (Serie A, no teams) → 204
-DELETE http://localhost:8081/api/leagues/4
-
-### Get the deleted league → 404
-GET http://localhost:8081/api/leagues/4
-
-### Delete it again → 404
-DELETE http://localhost:8081/api/leagues/4
-
-
-############################
-# TEAMS
-############################
-
-### List teams → 200 (3 teams, each with leagueId 1)
-GET http://localhost:8081/api/teams
-
-### Get one team → 200
-GET http://localhost:8081/api/teams/1
-
-### Get a missing team → 404
-GET http://localhost:8081/api/teams/999
-
-### Create team (valid) → 201, id 4, leagueId 1
-POST http://localhost:8081/api/teams
-Content-Type: application/json
-
-{
-  "name": "Chelsea FC",
-  "shortName": "Chelsea",
-  "code": "CHE",
-  "city": "London",
-  "leagueId": 1
-}
-
-### Create team in a missing league → 404 "League 999 not found"
-POST http://localhost:8081/api/teams
-Content-Type: application/json
-
-{
-  "name": "Ghost United",
-  "shortName": "Ghost",
-  "code": "GHU",
-  "city": "Nowhere",
-  "leagueId": 999
-}
-
-### Create team without leagueId → 400 with a field error on leagueId
-POST http://localhost:8081/api/teams
-Content-Type: application/json
-
-{
-  "name": "No League FC",
-  "shortName": "NoLeague",
-  "code": "NLF",
-  "city": "Nowhere"
-}
-
-### Create team (duplicate name, different case) → 409
-POST http://localhost:8081/api/teams
-Content-Type: application/json
-
-{
-  "name": "arsenal fc",
-  "shortName": "Arsenal",
-  "code": "ARS",
-  "city": "London",
-  "leagueId": 1
-}
-
-### Create team (blank name) → 400 with field errors
-POST http://localhost:8081/api/teams
-Content-Type: application/json
-
-{
-  "name": "",
-  "shortName": "X",
-  "code": "XXX",
-  "city": "Nowhere",
-  "leagueId": 1
-}
-
-### Update team 1, same name, new city → 200
-PUT http://localhost:8081/api/teams/1
-Content-Type: application/json
-
-{
-  "name": "Arsenal FC",
-  "shortName": "Arsenal",
-  "code": "ARS",
-  "city": "Islington",
-  "leagueId": 1
-}
-
-### Check the update was stored → 200, city "Islington"
-GET http://localhost:8081/api/teams/1
-
-### Update team 1 to a missing league → 404
-PUT http://localhost:8081/api/teams/1
-Content-Type: application/json
-
-{
-  "name": "Arsenal FC",
-  "shortName": "Arsenal",
-  "code": "ARS",
-  "city": "London",
-  "leagueId": 999
-}
-
-### Update team 1 to another team's name → 409
-PUT http://localhost:8081/api/teams/1
-Content-Type: application/json
-
-{
-  "name": "Liverpool FC",
-  "shortName": "Liverpool",
-  "code": "LIV",
-  "city": "Liverpool",
-  "leagueId": 1
-}
-
-### Update a missing team → 404
-PUT http://localhost:8081/api/teams/999
-Content-Type: application/json
-
-{
-  "name": "Ghost FC",
-  "shortName": "Ghost",
-  "code": "GHO",
-  "city": "Nowhere",
-  "leagueId": 1
-}
-
-### Delete a team → 204
-DELETE http://localhost:8081/api/teams/2
-
-### Get the deleted team → 404
-GET http://localhost:8081/api/teams/2
-
-
-############################
-# TEAMS IN A LEAGUE
-############################
-
-### Teams in league 1 → 200 (Arsenal, Man United, Chelsea; Liverpool was deleted above)
-GET http://localhost:8081/api/leagues/1/teams
-
-### Teams in league 2 (exists, no teams) → 200, []
-GET http://localhost:8081/api/leagues/2/teams
-
-### Teams in a missing league → 404
-GET http://localhost:8081/api/leagues/999/teams
-
-### Delete a league that has teams → 409
-DELETE http://localhost:8081/api/leagues/1
-
-### Delete a league with no teams → 204
-DELETE http://localhost:8081/api/leagues/2
-
-### Delete a missing league → 404
-DELETE http://localhost:8081/api/leagues/999
-
-
+### Clean up: delete the second test match → 204
+DELETE {{host}}/api/matches/{{scheduledMatchId}}
