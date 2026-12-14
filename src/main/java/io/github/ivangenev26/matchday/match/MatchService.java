@@ -6,6 +6,7 @@ import io.github.ivangenev26.matchday.league.League;
 import io.github.ivangenev26.matchday.league.LeagueService;
 import io.github.ivangenev26.matchday.team.Team;
 import io.github.ivangenev26.matchday.team.TeamService;
+import org.springframework.context.ApplicationEventPublisher;
 import org.springframework.transaction.annotation.Transactional;
 import org.springframework.stereotype.Service;
 
@@ -18,11 +19,13 @@ public class MatchService {
     private final MatchRepository repository;
     private final TeamService teamService;
     private final LeagueService leagueService;
+    private final ApplicationEventPublisher events;
 
-    public MatchService(MatchRepository repository, TeamService teamService, LeagueService leagueService) {
+    public MatchService(MatchRepository repository, TeamService teamService, LeagueService leagueService, ApplicationEventPublisher events) {
         this.repository = repository;
         this.teamService = teamService;
         this.leagueService = leagueService;
+        this.events = events;
     }
 
     private Match findEntity(Long id) {
@@ -63,6 +66,7 @@ public class MatchService {
     public MatchResponse recordGoal(Long matchId, RecordGoalRequest request) {
         Match match = findEntity(matchId);
         match.recordGoal(request.teamId(), request.minute());
+        events.publishEvent(new GoalScoredEvent(matchId, request.teamId(), request.minute()));
         return toResponse(match);
     }
 
