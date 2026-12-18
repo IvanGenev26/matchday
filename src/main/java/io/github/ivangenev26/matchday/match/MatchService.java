@@ -43,14 +43,13 @@ public class MatchService {
         return toResponse(findEntity(id));
     }
 
-    public List<MatchResponse> findAll() {
-        List<MatchResponse> matches = new ArrayList<>();
-
-        for (Match m : repository.findAllWithTeams()) {
-            matches.add(toResponse(m));
+    public List<MatchResponse> findAll(String team) {
+        if (team == null) {
+            return repository.findAllWithTeams().stream()
+                    .map(this::toResponse)
+                    .toList();
         }
-
-        return matches;
+        return findByTeam(team);
     }
 
     public List<MatchResponse> findByTeam(String team) {

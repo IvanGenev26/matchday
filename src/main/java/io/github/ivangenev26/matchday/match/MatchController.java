@@ -34,10 +34,7 @@ public class MatchController {
 
     @GetMapping
     public List<MatchResponse> findAll(@RequestParam(required = false) String team) {
-        if (team == null) {
-            return service.findAll();
-        }
-        return service.findByTeam(team);
+        return service.findAll(team);
     }
 
     @PutMapping("/{id}")

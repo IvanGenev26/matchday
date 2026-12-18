@@ -497,3 +497,17 @@ Content-Type: application/json
 
 ### Goals 9: clean up
 DELETE {{host}}/api/matches/{{liveMatchId}}
+
+
+############################
+# STANDINGS
+############################
+
+### Premier League table → 200, 6 rows (unsorted for now). Arsenal: 2 played, 1W 1D 0L, 4–3, +1, 4 pts
+GET {{host}}/api/leagues/1/standings
+
+### League with no finished matches (La Liga) → 200, []
+GET {{host}}/api/leagues/2/standings
+
+### League that doesn't exist → 404 ProblemDetail
+GET {{host}}/api/leagues/999/standings

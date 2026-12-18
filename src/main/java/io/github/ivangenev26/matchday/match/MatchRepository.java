@@ -12,4 +12,7 @@ public interface MatchRepository extends JpaRepository<Match, Long> {
 
     @Query("select m from Match m join fetch m.homeTeam join fetch m.awayTeam")
     List<Match> findAllWithTeams();
+
+    @EntityGraph(attributePaths = {"homeTeam", "awayTeam"})
+    List<Match> findByLeagueIdAndStatus(Long leagueId, MatchStatus status);
 }
